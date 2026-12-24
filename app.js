@@ -1,5 +1,5 @@
 /* Colegio Ailana · Cliente de Google Apps Script (JSONP para GitHub Pages) */
-const API_URL = 'PEGA_AQUI_LA_URL_WEB_APP_QUE_TERMINA_EN_EXEC';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyjU04GO88jY4xzNVSyKSWOS5di4MEUjDdrsqrHCwP5o5fZzEEi3cy_FykDDpDh9KLI/exec';
 const API_READY = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL);
 function jsonp(params){return new Promise((resolve,reject)=>{if(!API_READY)return reject(new Error('Falta configurar la URL de Apps Script en app.js.'));const cb='ailana_cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);const s=document.createElement('script');const timer=setTimeout(()=>finish(new Error('Tiempo de espera agotado. Revisa la implementación de Apps Script.')),20000);function finish(err,data){clearTimeout(timer);delete window[cb];s.remove();err?reject(err):resolve(data)}window[cb]=data=>finish(null,data);s.onerror=()=>finish(new Error('No fue posible contactar Apps Script.'));const q=new URLSearchParams({...params,callback:cb});s.src=API_URL+'?'+q.toString();document.body.appendChild(s);});}
 async function readSheet(name){const r=await jsonp({action:'read',sheet:name});if(!r.ok)throw new Error(r.error||'Error de lectura');return r.rows||[];}
